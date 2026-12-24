@@ -1,10 +1,14 @@
 // ==UserScript==
 // @name         Prune
-// @namespace    https://github.com/
+// @namespace    https://github.com/kyl8/prune
 // @version      1.0.0
 // @author       me(kyl8) & gemini neon (i love gemini neon)
 // @description  batch-delete tiktok posts
 // @match        https://www.tiktok.com/*
+// @homepageURL  https://github.com/kyl8/prune
+// @supportURL   https://github.com/kyl8/prune/issues
+// @downloadURL  https://raw.githubusercontent.com/kyl8/prune/main/prune.user.js
+// @updateURL    https://raw.githubusercontent.com/kyl8/prune/main/prune.user.js
 // @grant        none
 // ==/UserScript==
 
@@ -27,9 +31,6 @@
     stop: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>`,
     scan: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>`,
     copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
-    trash: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`,
-    shield: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-    list: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`,
     sliders: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>`,
     minus: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
     plus: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
@@ -158,7 +159,7 @@
     const inPrivacyMenu = els.filter((el) => {
       let cur = el.parentElement;
       for (let i = 0; i < 4 && cur; i++) {
-        if (/Configurações de privacidade|Privacy settings/i.test(cur.textContent || "")) return true;
+        if (/Configurações de privacidade|Privacy settings|Ajustes de privacidad/i.test(cur.textContent || "")) return true;
         cur = cur.parentElement;
       }
       return false;
@@ -483,6 +484,7 @@
         border-color: rgba(239, 68, 68, 0.32);
         color: #fca5a5;
         display: none;
+        flex: 1;
       }
       .pr-btn-stop:hover {
         background: rgba(239, 68, 68, 0.24);
@@ -785,80 +787,79 @@
       <div id="prune-header">
         <div class="pr-brand">
           <div class="pr-logo-badge">${ICONS.logo}</div>
-          <span class="pr-title">Prune</span>
-          <span class="pr-mapped-pill" id="prune-mapped-pill">0 mapeados</span>
+          <span class="pr-title">prune</span>
+          <span class="pr-mapped-pill" id="prune-mapped-pill">0 mapped</span>
         </div>
-        <button id="prune-min" class="pr-icon-btn" title="Minimizar">${ICONS.minus}</button>
+        <button id="prune-min" class="pr-icon-btn" title="Minimize">${ICONS.minus}</button>
       </div>
 
       <div id="prune-body">
         <div class="pr-hero">
-          <p class="pr-subtitle">Mapeie a grade do perfil, abra o primeiro post e filtre automaticamente privados sem engajamento.</p>
+          <p class="pr-subtitle">scan your profile grid, open the first post, and filter private zero-engagement posts.</p>
           <div class="pr-actions">
-            <button id="prune-start" class="pr-btn pr-btn-primary">${ICONS.play}<span>Iniciar</span></button>
-            <button id="prune-stop" class="pr-btn pr-btn-stop">${ICONS.stop}<span>Parar</span></button>
-            <button id="prune-scan" class="pr-btn">${ICONS.scan}<span>Escanear grade</span></button>
-            <button id="prune-toggle-filters" class="pr-btn pr-btn-icon-only" title="Mostrar ou ocultar filtros">${ICONS.sliders}</button>
+            <button id="prune-start" class="pr-btn pr-btn-primary">${ICONS.play}<span>start</span></button>
+            <button id="prune-stop" class="pr-btn pr-btn-stop">${ICONS.stop}<span>stop</span></button>
+            <button id="prune-scan" class="pr-btn">${ICONS.scan}<span>scan grid</span></button>
+            <button id="prune-toggle-filters" class="pr-btn pr-btn-icon-only" title="Toggle filters">${ICONS.sliders}</button>
           </div>
         </div>
 
         <div class="pr-segmented">
-          <button id="prune-mode-dry" class="pr-seg-btn active">Simulação</button>
-          <button id="prune-mode-real" class="pr-seg-btn">Exclusão real</button>
+          <button id="prune-mode-dry" class="pr-seg-btn active">simulation</button>
+          <button id="prune-mode-real" class="pr-seg-btn">real deletion</button>
         </div>
 
         <div id="prune-filters" class="pr-filters">
           <div>
             <div class="pr-field-label">
-              <span>IDs ou links protegidos</span>
-              <span class="pr-field-hint">opcional</span>
+              <span>protected ids / links</span>
+              <span class="pr-field-hint">optional</span>
             </div>
-            <textarea id="prune-ids" class="pr-input" rows="2" style="resize:vertical; font-family:ui-monospace, SFMono-Regular, Menlo, monospace;" placeholder="Cole IDs ou URLs separados por vírgula ou quebra de linha"></textarea>
+            <textarea id="prune-ids" class="pr-input" rows="2" style="resize:vertical; font-family:ui-monospace, SFMono-Regular, Menlo, monospace;" placeholder="paste ids or urls separated by comma or newline"></textarea>
           </div>
           <div>
             <div class="pr-field-label">
-              <span>Datas protegidas</span>
-              <span class="pr-field-hint">AAAA, AAAA-MM ou AAAA-MM-DD</span>
+              <span>protected dates</span>
+              <span class="pr-field-hint">yyyy, yyyy-mm, or yyyy-mm-dd</span>
             </div>
-            <input id="prune-dates" class="pr-input" type="text" value="" placeholder="ex: 2024, 2025-08, 2026-11-22">
+            <input id="prune-dates" class="pr-input" type="text" value="" placeholder="e.g. 2024, 2025-08, 2026-11-22">
           </div>
         </div>
 
         <div class="pr-tabs-row">
           <button id="prune-tab-del" class="pr-tab active">
-            <span>Apagáveis</span>
+            <span>deletable</span>
             <span class="pr-badge" id="prune-cnt-del">0</span>
           </button>
           <button id="prune-tab-prot" class="pr-tab">
-            <span>Protegidos</span>
+            <span>protected</span>
             <span class="pr-badge" id="prune-cnt-prot">0</span>
           </button>
           <button id="prune-tab-logs" class="pr-tab">
-            <span>Logs</span>
+            <span>logs</span>
             <span class="pr-badge" id="prune-cnt-logs">0</span>
           </button>
         </div>
 
         <div id="prune-list">
-          <div class="pr-empty">Nenhum post analisado ainda.</div>
+          <div class="pr-empty">no posts analyzed yet.</div>
         </div>
       </div>
 
       <div class="pr-footer" id="prune-footer">
         <div class="pr-status-wrap">
           <span id="prune-dot"></span>
-          <span id="prune-status">Pronto para escanear</span>
+          <span id="prune-status">ready to scan</span>
         </div>
         <div class="pr-footer-actions">
-          <button id="prune-copy" class="pr-mini-btn" title="Copiar relatório">${ICONS.copy}<span>Copiar</span></button>
-          <button id="prune-clear" class="pr-mini-btn" title="Zerar mapa, lista e logs">${ICONS.reset}</button>
+          <button id="prune-copy" class="pr-mini-btn" title="Copy report">${ICONS.copy}<span>copy</span></button>
+          <button id="prune-clear" class="pr-mini-btn" title="Clear cache, lists, and logs">${ICONS.reset}</button>
         </div>
       </div>
     `;
 
     document.body.appendChild(root);
 
-    // Arrastar janela
     const header = document.getElementById("prune-header");
     let isDragging = false, offsetX = 0, offsetY = 0;
 
@@ -915,7 +916,7 @@
     };
 
     const addLog = (message, level = "info") => {
-      const time = new Date().toLocaleTimeString("pt-BR", { hour12: false });
+      const time = new Date().toLocaleTimeString("en-GB", { hour12: false });
       logs.unshift({ time, message, level });
       if (logs.length > 300) logs.pop();
       cntLogs.textContent = logs.length;
@@ -930,7 +931,7 @@
     };
 
     const updateMappedCount = (n) => {
-      mappedPill.textContent = `${n} mapeados`;
+      mappedPill.textContent = `${n} mapped`;
     };
 
     const renderList = () => {
@@ -940,7 +941,7 @@
 
       if (activeTab === "logs") {
         if (logs.length === 0) {
-          listEl.innerHTML = `<div class="pr-empty">Nenhuma atividade registrada ainda.</div>`;
+          listEl.innerHTML = `<div class="pr-empty">no activity logged yet.</div>`;
           return;
         }
         listEl.innerHTML = logs
@@ -959,7 +960,7 @@
 
       const items = activeTab === "deletable" ? report.deletable : report.protected;
       if (items.length === 0) {
-        listEl.innerHTML = `<div class="pr-empty">${activeTab === "deletable" ? "Nenhum post apagável listado." : "Nenhum post protegido listado."}</div>`;
+        listEl.innerHTML = `<div class="pr-empty">${activeTab === "deletable" ? "no deletable posts found." : "no protected posts found."}</div>`;
         return;
       }
 
@@ -967,7 +968,7 @@
         .map((item) => {
           const badge =
             activeTab === "deletable"
-              ? `<span class="pr-tag ${item.deleted ? "pr-tag-deleted" : "pr-tag-ready"}">${item.deleted ? "Apagado" : "Apagável"}</span>`
+              ? `<span class="pr-tag ${item.deleted ? "pr-tag-deleted" : "pr-tag-ready"}">${item.deleted ? "deleted" : "deletable"}</span>`
               : `<span class="pr-tag pr-tag-protected" title="${escapeHtml(item.reasons.join(", "))}">${escapeHtml(item.reasons.join(", "))}</span>`;
 
           return `
@@ -999,16 +1000,16 @@
       dryRun = true;
       modeDryBtn.classList.add("active");
       modeRealBtn.classList.remove("active-danger");
-      setStatus("Modo simulação ativo (nada será excluído)", "info");
-      addLog("Alternado para modo simulação", "info");
+      setStatus("simulation mode active (nothing will be deleted)", "info");
+      addLog("switched to simulation mode", "info");
     };
 
     modeRealBtn.onclick = () => {
       dryRun = false;
       modeDryBtn.classList.remove("active");
       modeRealBtn.classList.add("active-danger");
-      setStatus("Modo exclusão real armado", "danger");
-      addLog("Modo exclusão real ativado", "warn");
+      setStatus("real deletion mode armed", "danger");
+      addLog("real deletion mode enabled", "warn");
     };
 
     toggleFiltersBtn.onclick = () => {
@@ -1022,7 +1023,7 @@
       bodyEl.style.display = isMin ? "none" : "flex";
       footerEl.style.display = isMin ? "none" : "flex";
       minBtn.innerHTML = isMin ? ICONS.plus : ICONS.minus;
-      minBtn.title = isMin ? "Expandir" : "Minimizar";
+      minBtn.title = isMin ? "Expand" : "Minimize";
     };
 
     document.getElementById("prune-clear").onclick = () => {
@@ -1033,28 +1034,28 @@
       seen.clear();
       updateMappedCount(0);
       renderList();
-      setStatus("Cache, listas e logs limpos", "info");
+      setStatus("cache, lists, and logs cleared", "info");
     };
 
     document.getElementById("prune-copy").onclick = async () => {
       const lines = [
-        `=== RELATÓRIO PRUNE ===`,
-        `Apagáveis: ${report.deletable.length}`,
-        `Protegidos: ${report.protected.length}`,
+        `=== PRUNE REPORT ===`,
+        `Deletable: ${report.deletable.length}`,
+        `Protected: ${report.protected.length}`,
         ``,
-        `--- APAGÁVEIS (${report.deletable.length}) ---`,
-        ...report.deletable.map((i) => `[${i.date}] ${i.url}${i.deleted ? " (APAGADO)" : ""}`),
+        `--- DELETABLE (${report.deletable.length}) ---`,
+        ...report.deletable.map((i) => `[${i.date}] ${i.url}${i.deleted ? " (DELETED)" : ""}`),
         ``,
-        `--- PROTEGIDOS (${report.protected.length}) ---`,
+        `--- PROTECTED (${report.protected.length}) ---`,
         ...report.protected.map((i) => `[${i.date}] ${i.url} (${i.reasons.join(", ")})`),
       ];
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
-        setStatus("Relatório copiado para a área de transferência", "ok");
-        addLog(`Relatório copiado (${report.deletable.length} apagáveis, ${report.protected.length} protegidos)`, "ok");
+        setStatus("report copied to clipboard", "ok");
+        addLog(`report copied (${report.deletable.length} deletable, ${report.protected.length} protected)`, "ok");
       } catch {
-        setStatus("Falha ao copiar relatório", "danger");
-        addLog("Permissão de área de transferência negada", "danger");
+        setStatus("failed to copy report", "danger");
+        addLog("clipboard permission denied", "danger");
       }
     };
 
@@ -1063,8 +1064,8 @@
     if (initialCount > 0) saveGridMap(initialMap);
     updateMappedCount(initialCount);
     if (initialCount > 0) {
-      setStatus(`${initialCount} posts carregados do cache`, "ok");
-      addLog(`Cache restaurado com ${initialCount} posts mapeados`, "info");
+      setStatus(`${initialCount} posts loaded from cache`, "ok");
+      addLog(`restored ${initialCount} mapped posts from cache`, "info");
     }
 
     setInterval(() => {
@@ -1077,8 +1078,8 @@
       if (scanning || running) return;
       const firstCheck = harvestVisibleGrid();
       if (!firstCheck) {
-        setStatus("Abra a página do perfil antes de escanear", "danger");
-        addLog("Nenhum post encontrado na tela atual", "danger");
+        setStatus("open your profile page before scanning", "danger");
+        addLog("no posts found on current page", "danger");
         return;
       }
 
@@ -1087,8 +1088,8 @@
       const scroller = getScrollContainer();
       let idleRounds = 0;
 
-      setStatus("Escaneando grade automaticamente...", "warn");
-      addLog("Iniciando varredura da grade do perfil", "info");
+      setStatus("scanning profile grid...", "warn");
+      addLog("started profile grid scan", "info");
 
       while (scanning) {
         const res = harvestVisibleGrid();
@@ -1096,7 +1097,7 @@
           updateMappedCount(res.total);
           if (res.added > 0) idleRounds = 0;
           else idleRounds++;
-          setStatus(`Escaneando: ${res.total} posts (${res.priv} privados)`, "warn");
+          setStatus(`scanning: ${res.total} posts (${res.priv} private)`, "warn");
         }
 
         if (idleRounds >= 12) break;
@@ -1116,8 +1117,8 @@
 
       if (finalRes) {
         updateMappedCount(finalRes.total);
-        setStatus(`Grade concluída: ${finalRes.total} posts (${finalRes.priv} privados)`, "ok");
-        addLog(`Varredura finalizada: ${finalRes.total} mapeados (${finalRes.priv} privados)`, "ok");
+        setStatus(`scan complete: ${finalRes.total} posts (${finalRes.priv} private)`, "ok");
+        addLog(`scan finished: ${finalRes.total} mapped (${finalRes.priv} private)`, "ok");
       }
     };
 
@@ -1142,19 +1143,19 @@
         .filter(Boolean);
 
       const reasons = [];
-      if (!id) reasons.push("sem ID");
-      if (id && protectedIds.has(id)) reasons.push("ID protegido");
-      if (!gridInfo) reasons.push("não mapeado");
-      else if (!gridInfo.isPrivate) reasons.push("público");
+      if (!id) reasons.push("missing id");
+      if (id && protectedIds.has(id)) reasons.push("protected id");
+      if (!gridInfo) reasons.push("unmapped");
+      else if (!gridInfo.isPrivate) reasons.push("public");
 
       const viewsNum = gridInfo ? gridInfo.viewsNum : -1;
       const viewsText = gridInfo ? gridInfo.viewsText : "N/A";
 
       if (viewsNum > 0) reasons.push(`views: ${viewsText}`);
       if (likesNum > 0) reasons.push(`likes: ${likesText}`);
-      if (likesText === "N/A") reasons.push("likes N/A");
-      if (dateText === "N/A") reasons.push("data N/A");
-      else if (protectedDates.some((d) => dateText.startsWith(d))) reasons.push(`data: ${dateText}`);
+      if (likesText === "N/A") reasons.push("likes n/a");
+      if (dateText === "N/A") reasons.push("date n/a");
+      else if (protectedDates.some((d) => dateText.startsWith(d))) reasons.push(`date: ${dateText}`);
 
       return { id, url, viewsText, likesText, dateText, canDelete: reasons.length === 0, reasons };
     }
@@ -1163,8 +1164,8 @@
       running = false;
       scanning = false;
       setBusyUI(false);
-      setStatus("Processo pausado pelo usuário", "warn");
-      addLog("Execução interrompida manualmente", "warn");
+      setStatus("paused by user", "warn");
+      addLog("stopped manually", "warn");
     };
 
     startBtn.onclick = async () => {
@@ -1172,15 +1173,15 @@
       running = true;
       setBusyUI(true);
 
-      setStatus(dryRun ? "Analisando posts em simulação..." : "Excluindo posts sem proteção...", dryRun ? "ok" : "danger");
-      addLog(dryRun ? "Loop iniciado em modo simulação" : "Loop iniciado em modo exclusão real", dryRun ? "info" : "warn");
+      setStatus(dryRun ? "analyzing posts (simulation)..." : "deleting unprotected posts...", dryRun ? "ok" : "danger");
+      addLog(dryRun ? "started loop in simulation mode" : "started loop in real deletion mode", dryRun ? "info" : "warn");
 
       while (running) {
         const info = inspectCurrentPost();
 
         if (!info.id) {
-          setStatus("Abra um post no player antes de iniciar", "danger");
-          addLog("Nenhum post aberto no player", "danger");
+          setStatus("open a post in the player first", "danger");
+          addLog("no active post in player", "danger");
           break;
         }
 
@@ -1190,16 +1191,16 @@
           if (!info.canDelete) {
             report.protected.push({ id: info.id, url: info.url, date: info.dateText, reasons: info.reasons });
             renderList();
-            addLog(`Protegido ${info.id.slice(-7)} (${info.reasons.join(", ")})`, "info");
+            addLog(`protected ${info.id.slice(-7)} (${info.reasons.join(", ")})`, "info");
           } else if (dryRun) {
             report.deletable.push({ id: info.id, url: info.url, date: info.dateText, deleted: false });
             renderList();
-            addLog(`Marcado como apagável: ${info.id.slice(-7)} (${info.dateText})`, "warn");
+            addLog(`flagged deletable: ${info.id.slice(-7)} (${info.dateText})`, "warn");
           } else {
             const delOpt = await openAndClickDelete();
             if (!delOpt) {
-              setStatus('Opção "Excluir" não encontrada no menu', "danger");
-              addLog(`Falha ao abrir menu de exclusão no post ${info.id.slice(-7)}`, "danger");
+              setStatus("delete option not found in menu", "danger");
+              addLog(`failed to open delete menu on ${info.id.slice(-7)}`, "danger");
               break;
             }
 
@@ -1221,15 +1222,15 @@
             }
 
             if (!confirmBtn) {
-              setStatus("Botão de confirmação não encontrado", "danger");
-              addLog(`Modal de confirmação não apareceu no post ${info.id.slice(-7)}`, "danger");
+              setStatus("confirmation button not found", "danger");
+              addLog(`confirmation modal did not appear on ${info.id.slice(-7)}`, "danger");
               break;
             }
 
             realClick(confirmBtn);
             report.deletable.push({ id: info.id, url: info.url, date: info.dateText, deleted: true });
             renderList();
-            addLog(`Excluído ${info.id.slice(-7)} (${info.dateText})`, "danger");
+            addLog(`deleted ${info.id.slice(-7)} (${info.dateText})`, "danger");
 
             let changed = false;
             for (let t = 0; t < 16; t++) {
@@ -1243,8 +1244,8 @@
             if (!changed) {
               const moved = await goToNextPost(info.id);
               if (!moved) {
-                setStatus(`Concluído: ${report.deletable.length} apagados, ${report.protected.length} protegidos`, "ok");
-                addLog(`Loop finalizado (${report.deletable.length} apagados, ${report.protected.length} protegidos)`, "ok");
+                setStatus(`done: ${report.deletable.length} deleted, ${report.protected.length} protected`, "ok");
+                addLog(`loop finished (${report.deletable.length} deleted, ${report.protected.length} protected)`, "ok");
                 break;
               }
             }
@@ -1254,8 +1255,8 @@
 
         const moved = await goToNextPost(info.id);
         if (!moved) {
-          setStatus(`Concluído: ${report.deletable.length} apagáveis, ${report.protected.length} protegidos`, "ok");
-          addLog(`Loop finalizado (${report.deletable.length} apagáveis, ${report.protected.length} protegidos)`, "ok");
+          setStatus(`done: ${report.deletable.length} deletable, ${report.protected.length} protected`, "ok");
+          addLog(`loop finished (${report.deletable.length} deletable, ${report.protected.length} protected)`, "ok");
           break;
         }
         await sleep(800);
