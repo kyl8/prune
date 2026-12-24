@@ -1,6 +1,11 @@
 # prune
 
-tampermonkey userscript to filter and batch-delete tiktok posts
+tampermonkey userscript to filter and batch-delete private tiktok posts with zero engagement.
+
+## install
+
+1. install [tampermonkey](https://www.tampermonkey.net/) or [violentmonkey](https://violentmonkey.github.io/).
+2. [click here to install prune](https://raw.githubusercontent.com/kyl8/prune/main/prune.user.js).
 
 ## what it does
 
@@ -23,12 +28,11 @@ post dates are decoded directly from tiktok snowflake ids.
 
 ## how to use
 
-1. install tampermonkey and add the script.
-2. open your tiktok profile page.
-3. run the grid scan to map your posts.
-4. set any protected ids or dates you want to keep.
-5. open the first post and run simulation mode to check the results.
-6. switch to real deletion mode and run it again.
+1. open your tiktok profile page.
+2. run the grid scan to map your posts.
+3. set any protected ids or dates you want to keep.
+4. open the first post and run simulation mode to check the results.
+5. switch to real deletion mode and run it again.
 
 ## notes
 
